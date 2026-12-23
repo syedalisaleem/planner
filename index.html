@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flat Obby Forever — Dev Team</title>
+<style>body{font-family:system-ui,Arial,sans-serif;background:#fff;color:#14171c;margin:0}main{max-width:900px;margin:auto;padding:24px}h1{margin:0}.sub{color:#666}.tabs button,.btn{padding:9px 14px;border:1px solid #ddd;background:#fff;border-radius:10px;cursor:pointer}.tabs button.on{background:#14171c;color:#fff}.card{border:1px solid #e5e5e5;border-radius:12px;padding:14px;margin:10px 0}input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0;box-sizing:border-box}.row{display:flex;gap:8px;flex-wrap:wrap}.tag{background:#f0f2f5;border-radius:99px;padding:2px 9px;font-size:12px}a{color:#0969da}</style></head>
+<body><main><h1>Flat Obby Forever</h1><p class="sub">Dev team feature planner + bug reporter</p>
+<p><a href="https://github.com/syedalisaleem/flat-obby-devteam/issues">GitHub Issues</a> · <a href="https://github.com/syedalisaleem/flat-obby-devteam">Repo</a></p>
+<div class="tabs"><button id="tf" class="on" onclick="tab('f')">Features</button><button id="tb" onclick="tab('b')">Bugs</button></div>
+<section id="form"></section><section id="list"></section></main>
+<script>
+let kind='f',items=JSON.parse(localStorage.getItem('fo-items')||'[]');
+const F=['Idea','Planned','In progress','Done'],B=['Open','Fixing','Fixed'];
+function save(){localStorage.setItem('fo-items',JSON.stringify(items));render()}
+function tab(k){kind=k;tf.className=k=='f'?'on':'';tb.className=k=='b'?'on':'';render()}
+function add(){let t=title.value.trim();if(!t)return;items.unshift({kind,title:t,desc:desc.value,status:status.value,who:who.value});save()}
+function del(i){items.splice(i,1);save()}
+function issue(x){let label=x.kind=='f'?'enhancement':'bug';return 'https://github.com/syedalisaleem/flat-obby-devteam/issues/new?title='+encodeURIComponent(x.title)+'&labels='+label+'&body='+encodeURIComponent(x.desc||'')}
+function render(){let sts=kind=='f'?F:B;form.innerHTML=`<div class="card"><input id="title" placeholder="${kind=='f'?'Feature':'Bug'} title"><textarea id="desc" placeholder="${kind=='f'?'Details':'Steps to reproduce'}"></textarea><div class="row"><select id="status" style="flex:1">${sts.map(s=>`<option>${s}</option>`).join('')}</select><input id="who" placeholder="Assigned / reported by" style="flex:1"></div><button class="btn" onclick="add()">Add</button></div>`;
+list.innerHTML=items.map((x,i)=>x.kind==kind?`<div class="card"><b>${x.title}</b> <span class="tag">${x.status}</span> <span class="tag">${x.who||''}</span><p>${x.desc||''}</p><a target="_blank" href="${issue(x)}">New GitHub issue</a> <button class="btn" onclick="del(${i})">Delete</button></div>`:'').join('')||'<p class="sub">Nothing yet.</p>'}
+render();
+</script></body></html>
