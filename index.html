@@ -19,7 +19,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #e5e7eb;border-ra
 <div class="tabs"><button id="tf" class="on" onclick="tab('f')">Features</button><button id="tb" onclick="tab('b')">Bugs</button></div>
 <section id="form"></section><section id="board" class="board"></section></main>
 <script>
-let kind='f',items=JSON.parse(localStorage.getItem('fo-items')||'[]');
+let kind='f',items=JSON.parse(localStorage.getItem('fo-items')||'[]');items.forEach(x=>{if(!x.status)x.status=x.kind=='b'?'Open':'Idea';if(!x.level)x.level='Medium'});
 const F=['Idea','Planned','In progress','Done'],B=['Open','Fixing','Fixed'];
 function save(){localStorage.setItem('fo-items',JSON.stringify(items));render()}
 function tab(k){kind=k;tf.className=k=='f'?'on':'';tb.className=k=='b'?'on':'';render()}
