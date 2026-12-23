@@ -1,41 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flat Obby Forever — Dev Team</title>
-<style>
-*{box-sizing:border-box}body{font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#14171c;margin:0}
-header{border-bottom:1px solid #eee;padding:28px 20px}main{max-width:1100px;margin:auto;padding:20px}
-h1{margin:0;font-size:34px;letter-spacing:-.5px}.sub{color:#6b7280;margin:6px 0 0}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.stat{border:1px solid #eee;border-radius:14px;padding:12px 16px;min-width:120px}.stat b{font-size:24px;display:block}.stat span{color:#6b7280;font-size:12px}
-.tabs{display:flex;gap:8px;margin:14px 0}button{padding:10px 16px;border:1px solid #e5e7eb;background:#fff;border-radius:12px;cursor:pointer;font-weight:600}button.on{background:#14171c;color:#fff}button:hover{border-color:#14171c}
-.card{border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-input,select,textarea{width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:12px;margin:6px 0;font:inherit}textarea{min-height:74px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.tag{background:#f0f2f5;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
-.hi{background:#fee2e2}.med{background:#fef3c7}.lo{background:#dcfce7}a{color:#0969da;font-weight:600;text-decoration:none}
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.col h3{margin:8px 0;color:#374151}.empty{color:#9ca3af;border:1px dashed #e5e7eb;border-radius:14px;padding:16px;text-align:center}
-</style></head><body>
-<header><main style="padding:0"><h1>Flat Obby Forever</h1><p class="sub">Dev team feature planner + bug reporter</p>
-<p><a href="https://github.com/syedalisaleem/planner/issues">GitHub Issues</a> · <a href="https://github.com/syedalisaleem/planner">Repo</a></p></main></header>
-<main><div class="stats" id="stats"></div>
-<input id="q" placeholder="Search features and bugs..." oninput="render()">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flat Obby Forever — Dev Team</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui,Arial;background:#fff;color:#14171c;margin:0}main{max-width:1100px;margin:auto;padding:24px}h1{margin:0}.sub{color:#6b7280}.tabs{display:flex;gap:8px;margin:14px 0}button{padding:10px 16px;border:1px solid #e5e7eb;background:#fff;border-radius:12px;cursor:pointer;font-weight:600}button.on{background:#14171c;color:#fff}.card{border:1px solid #eee;border-radius:16px;padding:16px;margin:12px 0}input,select,textarea{width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:12px;margin:6px 0;font:inherit}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.tag{background:#f0f2f5;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}a{color:#0969da;font-weight:600;text-decoration:none}.empty{color:#9ca3af;border:1px dashed #e5e7eb;border-radius:14px;padding:16px;text-align:center}</style></head><body><main>
+<h1>Flat Obby Forever</h1><p class="sub">Public dev planner, saved on GitHub Issues. Everyone sees the same plans.</p>
+<p><a href="guide.html">Guide</a> · <a href="https://github.com/syedalisaleem/planner/issues">GitHub Issues</a> · <a href="https://github.com/syedalisaleem/planner">Repo</a></p>
 <div class="tabs"><button id="tf" class="on" onclick="tab('f')">Features</button><button id="tb" onclick="tab('b')">Bugs</button></div>
-<section id="form"></section><section id="board" class="board"></section></main>
+<div class="card"><input id="title" placeholder="Title"><textarea id="desc" placeholder="Details / steps to reproduce"></textarea><div class="row"><input id="who" placeholder="Your name"><button onclick="add()">Add public plan</button></div><p class="sub">Opens GitHub with everything filled. Tap Submit there, it appears here for everyone.</p></div>
+<section id="board" class="board">Loading public plans...</section></main>
 <script>
-let kind='f',items=JSON.parse(localStorage.getItem('fo-items')||'[]');items.forEach(x=>{if(!x.status)x.status=x.kind=='b'?'Open':'Idea';if(!x.level)x.level='Medium'});
-const F=['Idea','Planned','In progress','Done'],B=['Open','Fixing','Fixed'];
-function save(){localStorage.setItem('fo-items',JSON.stringify(items));render()}
+let kind='f',issues=[];
 function tab(k){kind=k;tf.className=k=='f'?'on':'';tb.className=k=='b'?'on':'';render()}
-function add(){let t=title.value.trim();if(!t)return;items.unshift({kind,title:t,desc:desc.value,status:status.value,who:who.value,level:level.value});save()}
-function del(i){items.splice(i,1);save()}
-function move(i,s){items[i].status=s;save()}
+function add(){let t=title.value.trim();if(!t)return;let body=(desc.value||'')+'\n\nBy: '+(who.value||'dev team');
+location.href='https://github.com/syedalisaleem/planner/issues/new?title='+encodeURIComponent(t)+'&labels='+(kind=='f'?'enhancement':'bug')+'&body='+encodeURIComponent(body)}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function issue(x){return 'https://github.com/syedalisaleem/planner/issues/new?title='+encodeURIComponent(x.title)+'&labels='+(x.kind=='f'?'enhancement':'bug')+'&body='+encodeURIComponent(x.desc||'')}
-function render(){
- let f=items.filter(x=>x.kind=='f'),b=items.filter(x=>x.kind=='b');
- stats.innerHTML=`<div class="stat"><b>${f.length}</b><span>Features</span></div><div class="stat"><b>${f.filter(x=>x.status=='Done').length}</b><span>Done</span></div><div class="stat"><b>${b.filter(x=>x.status!='Fixed').length}</b><span>Open bugs</span></div><div class="stat"><b>${b.filter(x=>x.status=='Fixed').length}</b><span>Fixed</span></div>`;
- let sts=kind=='f'?F:B,lv=kind=='f'?['High','Medium','Low']:['Critical','Major','Minor'];
- form.innerHTML=`<div class="card"><input id="title" placeholder="${kind=='f'?'Feature':'Bug'} title"><textarea id="desc" placeholder="${kind=='f'?'Details':'Steps to reproduce'}"></textarea><div class="row"><select id="status">${sts.map(s=>`<option>${s}</option>`).join('')}</select><select id="level">${lv.map(s=>`<option>${s}</option>`).join('')}</select><input id="who" placeholder="Assigned / reported by"></div><button onclick="add()">Add ${kind=='f'?'feature':'bug'}</button></div>`;
- let query=q.value.toLowerCase();
- board.innerHTML=sts.map(s=>{let col=items.map((x,i)=>({x,i})).filter(o=>o.x.kind==kind&&o.x.status==s&&(o.x.title+o.x.desc).toLowerCase().includes(query));
- return `<div class="col"><h3>${s} (${col.length})</h3>${col.map(o=>`<div class="card"><b>${esc(o.x.title)}</b><p>${esc(o.x.desc)}</p><span class="tag ${o.x.level=='High'||o.x.level=='Critical'?'hi':o.x.level=='Low'||o.x.level=='Minor'?'lo':'med'}">${esc(o.x.level||'')}</span> <span class="tag">${esc(o.x.who||'unassigned')}</span><p><a target="_blank" href="${issue(o.x)}">GitHub issue</a></p><div class="row"><select onchange="move(${o.i},this.value)">${sts.map(v=>`<option ${v==s?'selected':''}>${v}</option>`).join('')}</select><button onclick="del(${o.i})">Delete</button></div></div>`).join('')||'<div class="empty">Nothing here</div>'}</div>`}).join('');
-}
-render();
+async function load(){try{let r=await fetch('https://api.github.com/repos/syedalisaleem/planner/issues?state=all&per_page=100');issues=(await r.json()).filter(x=>!x.pull_request)}catch(e){issues=[]}render()}
+function render(){let want=kind=='f'?'enhancement':'bug';
+let open=issues.filter(x=>x.state=='open'&&x.labels.some(l=>l.name==want));
+let done=issues.filter(x=>x.state=='closed'&&x.labels.some(l=>l.name==want));
+let col=(name,list)=>`<div><h3>${name} (${list.length})</h3>${list.map(x=>`<div class="card"><b>${esc(x.title)}</b><p>${esc((x.body||'').slice(0,220))}</p><span class="tag">@${esc(x.user.login)}</span> <a target="_blank" href="${x.html_url}">#${x.number}</a></div>`).join('')||'<div class="empty">Nothing here</div>'}</div>`;
+board.innerHTML=col(kind=='f'?'Planned':'Open bugs',open)+col(kind=='f'?'Done':'Fixed',done)}
+load();
 </script></body></html>
